@@ -1,0 +1,236 @@
+🏎️ F1 GitHub Card Generator – Specification Document (MVP)
+1. Objective
+Create a lightweight web app that converts GitHub user statistics into Formula 1–styled driver cards, with racing visuals, performance ratings, and shareable images.
+No global comparison or leaderboard—just individual card generation.
+
+2. System Architecture
+Frontend
+Framework: Next.js (React-based, ideal for Vercel hosting)
+
+Styling: TailwindCSS or styled-components
+
+Rendering: Canvas API or SVG for dynamic card generation
+
+Features:
+
+Input field for GitHub username
+
+Real-time preview of F1 card
+
+Export as PNG/JPEG
+
+Social sharing buttons
+
+Backend
+Framework: Node.js (via Vercel serverless functions)
+
+Data Source: GitHub REST/GraphQL API
+
+Functions:
+
+Fetch GitHub profile + repo stats
+
+Normalize stats into ratings (0–99)
+
+Return JSON to frontend
+
+Hosting (Free)
+Frontend + Backend: Vercel (free tier, seamless integration)
+
+Alternative: Netlify (if you prefer React/Vue)
+
+No Database Needed for MVP
+
+3. Data Mapping (GitHub → F1 Stats)
+GitHub Metric	F1 Attribute	Description
+Commit frequency	SPEED	Lap pace, coding velocity
+Stars earned	POWER	Horsepower, recognition
+Issues closed / PR merged	CONTROL	Precision, handling
+Contributions to others’ repos	STRATEGY	Team play, racecraft
+Repo diversity (languages)	VERSATILITY	Adaptability across tracks
+Daily streak consistency	CONSISTENCY	Reliability across seasons
+
+
+Formula Example (Scaling to 0–99):
+
+𝑟
+𝑎
+𝑡
+𝑖
+𝑛
+𝑔
+=
+𝑢
+𝑠
+𝑒
+𝑟
+_
+𝑣
+𝑎
+𝑙
+𝑢
+𝑒
+−
+𝑚
+𝑖
+𝑛
+𝑚
+𝑎
+𝑥
+−
+𝑚
+𝑖
+𝑛
+×
+99
+4. Card Design Specification
+Layout
+Top Section: Driver name, GitHub avatar, racing number
+
+Middle Section: Team logo (mapped from GitHub org or random F1 team)
+
+Bottom Section: Stats grid (SPEED, POWER, CONTROL, STRATEGY, CONSISTENCY)
+
+Visual Style
+Backgrounds: Carbon fiber texture, speed lines, track outlines
+
+Colors: Team-specific palettes (Ferrari red, Mercedes silver, McLaren papaya)
+
+Typography: Condensed sans-serif (F1 official style)
+
+Effects: Glow edges, motion blur streaks, sponsor-style badges
+
+5. User Flow
+User enters GitHub username.
+
+Backend fetches stats via GitHub API.
+
+Stats mapped into F1 attributes.
+
+Frontend renders dynamic card.
+
+User downloads or shares card.
+
+6. Deployment Plan
+Repo Setup
+
+Create GitHub repo f1-github-cards.
+
+Structure:
+
+Code
+/frontend   → Next.js app
+/api        → Vercel serverless functions
+/components → Card UI
+/utils      → Stat mapping formulas
+Add .env.local with GitHub token.
+
+Backend (Vercel Functions)
+
+Create /api/github-stats.js.
+
+Fetch GitHub data → map to F1 stats → return JSON.
+
+Frontend (Next.js)
+
+Input form → calls /api/github-stats.
+
+Render card with Canvas/SVG.
+
+Export button → download PNG.
+
+Deploy
+
+Push repo to GitHub.
+
+Connect repo to Vercel.
+
+Auto-deploy frontend + backend.
+
+7. Challenges
+API Rate Limits: Use GitHub token + caching.
+
+Design Quality: Must look premium, like official F1 graphics.
+
+Scalability: Optimize rendering for multiple users.
+
+8. Roadmap
+Phase 1: MVP – Single card generator with GitHub stats.
+
+Phase 2: Add team branding, advanced visuals.
+
+Phase 3: Season tracking (optional).
+
+Phase 4: Gamification (badges, achievements).
+
+
+F1 GitHub Card Generator – Deployment Plan (MVP)
+1. Repository Setup
+Create repo: f1-github-cards.
+
+Structure:
+
+Code
+/frontend   → Next.js app (card rendering)
+/api        → Serverless functions (GitHub stats)
+/components → Card UI (F1Card.js)
+/utils      → Stat mapping formulas
+Add .env.local with GITHUB_TOKEN.
+
+2. Backend API (Serverless)
+Use Vercel Functions (inside /api).
+
+Example: /api/github-stats?username=saket
+
+Steps:
+
+Fetch GitHub profile + repos.
+
+Map stats → SPEED, POWER, CONTROL, STRATEGY, CONSISTENCY.
+
+Return JSON.
+
+No DB needed for MVP—just live card generation.
+
+3. Frontend
+Next.js hosted on Vercel (free tier).
+
+Pages:
+
+/ → Input GitHub username.
+
+/card/[username] → Render F1 card.
+
+Use Canvas/SVG for card visuals.
+
+Export button → canvas.toDataURL() → download PNG.
+
+4. Hosting
+Frontend + Backend: Vercel (free, seamless).
+
+Alternative: Netlify (if you prefer React/Vue).
+
+No DB required for MVP.
+
+5. Deployment Steps
+Push repo to GitHub.
+
+Connect repo to Vercel.
+
+Vercel auto‑deploys frontend + /api backend.
+
+Test live at https://yourproject.vercel.app.
+
+6. Testing
+Run locally: npm run dev.
+
+Test API with Postman.
+
+Check card rendering across browsers.
+
+7. Scaling Later
+Add caching (Redis/Supabase) if needed.
+
+Optimize card rendering (pre‑generate popular profiles).
+
+Add team branding or season tracking later.
