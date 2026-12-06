@@ -3,6 +3,8 @@ module.exports = {
   content: ['./src/pages/**/*.{js,ts,jsx,tsx}', './src/components/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      // Short viewports (laptops): lets the hero tighten up so the username box stays above the fold.
+      screens: { short: { raw: '(max-height: 820px)' }, shorter: { raw: '(max-height: 700px)' } },
       colors: {
         f1: {
           red: '#E10600',

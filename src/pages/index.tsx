@@ -54,23 +54,23 @@ export default function Home({ featured, samples }: HomeProps) {
       <Ticker />
       {/* ------------------------------ hero ------------------------------ */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pt-14">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pt-14 short:gap-6 short:pb-6 short:pt-4 short:lg:pt-5 shorter:pt-2 shorter:lg:pt-2">
           <div className="rise">
-            <div className="mb-7">
+            <div className="mb-7 short:mb-3 shorter:mb-2">
               <StartLights />
             </div>
             <p className="eyebrow">Season {new Date().getFullYear()} · Round 1</p>
-            <h1 className="display mt-3 text-6xl leading-[0.9] sm:text-8xl">
+            <h1 className="display mt-3 text-6xl leading-[0.9] sm:text-8xl short:mt-2 short:text-5xl short:sm:text-7xl shorter:sm:text-6xl">
               Your GitHub,
               <br />
               graded like a
               <br />
               <span className="text-f1-red">Grand Prix.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-white/70">
+            <p className="mt-6 max-w-xl text-lg text-white/70 short:mt-3 short:text-base shorter:mt-2">
               Get a collectible driver card built from your real activity — including private work. Race a friend head-to-head, see where you qualify among the developers you follow, and put your card on your profile.
             </p>
-            <div className="mt-8 max-w-xl">
+            <div className="mt-8 max-w-xl short:mt-4 shorter:mt-3">
               <UsernameForm target={(l) => `/driver/${l}`} cta="Get my card" size="lg" autoFocus />
               <p className="mt-3 text-sm text-white/45">
                 Try{' '}

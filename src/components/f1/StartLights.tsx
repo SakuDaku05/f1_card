@@ -44,11 +44,11 @@ export default function StartLights({ onGo }: { onGo?: () => void }) {
     >
       <span className="flex gap-1.5 rounded-xl border border-white/10 bg-black/70 p-2 shadow-[0_0_30px_rgba(0,0,0,0.6)]">
         {[1, 2, 3, 4, 5].map((n) => (
-          <span key={n} className="flex flex-col gap-1.5 rounded-md bg-[#15151c] p-1.5">
+          <span key={n} className="flex flex-col gap-1.5 rounded-md bg-[#15151c] p-1.5 short:gap-1 short:p-1">
             {[0, 1].map((r) => (
               <i
                 key={r}
-                className="block h-4 w-4 rounded-full transition-all duration-100 sm:h-5 sm:w-5"
+                className="block h-4 w-4 rounded-full transition-all duration-100 sm:h-5 sm:w-5 short:h-3.5 short:w-3.5 short:sm:h-3.5 short:sm:w-3.5"
                 style={{
                   background: lit >= n ? '#ff1a0f' : '#2a1412',
                   boxShadow: lit >= n ? '0 0 14px 3px rgba(255,26,15,0.75), inset 0 0 4px #ff9c96' : 'inset 0 1px 2px #000',
