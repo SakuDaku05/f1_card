@@ -174,3 +174,33 @@ export function ErrorBanner({ message }: { message: string }) {
     </Backdrop>
   )
 }
+
+/** Generic site card, used when a page has no image of its own (home, rulebook, ...). */
+export function BrandBanner() {
+  return (
+    <Backdrop color="#E10600">
+      <div style={flex({ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'center', padding: '0 80px' })}>
+        <div style={flex({ alignItems: 'center' })}>
+          <LogoMark height={64} />
+          <div style={flex({ flexDirection: 'column', marginLeft: 22 })}>
+            <div style={flex({ fontSize: 24, fontWeight: 700, letterSpacing: 12, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' })}>GitHub</div>
+            <div style={flex({ fontSize: 52, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1 })}>
+              Grand<span style={{ color: '#E10600', marginLeft: 12 }}>Prix</span>
+            </div>
+          </div>
+        </div>
+        <div style={flex({ flexDirection: 'column', marginTop: 44, fontSize: 112, fontWeight: 800, textTransform: 'uppercase', lineHeight: 0.92 })}>
+          <div style={flex({})}>Your GitHub,</div>
+          <div style={flex({})}>graded like a</div>
+          <div style={flex({ color: '#E10600' })}>Grand Prix.</div>
+        </div>
+        <div style={flex({ marginTop: 30, fontSize: 32, fontWeight: 500, letterSpacing: 4, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' })}>
+          Get your F1 driver card · stats · tier · team
+        </div>
+      </div>
+      <div style={flex({ position: 'absolute', right: 24, bottom: 70 })}>
+        <RaceCar color="#E10600" accent="#ffffff" width={370} />
+      </div>
+    </Backdrop>
+  )
+}

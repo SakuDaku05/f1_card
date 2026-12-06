@@ -17,7 +17,10 @@ interface LayoutProps {
 
 const DEFAULT_DESC = 'Your GitHub season, graded like a Grand Prix. Get a collectible F1 driver card, challenge rivals head-to-head, and see where you qualify on your own grid.'
 
-export default function Layout({ title, description = DEFAULT_DESC, image, children }: LayoutProps) {
+export default function Layout({ title, description = DEFAULT_DESC, image: imageProp, children }: LayoutProps) {
+  // Pages without their own preview get the brand card, so link unfurls never grab a random avatar.
+  const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '')
+  const image = imageProp ?? (site ? `${site}/api/brand` : undefined)
   const router = useRouter()
   const { me } = useGarage()
   const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — your GitHub as an F1 driver card`
