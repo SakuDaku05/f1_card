@@ -76,7 +76,7 @@ export default function Home({ featured, samples }: HomeProps) {
                 Try{' '}
                 {TRY_CHIPS.map((l, i) => (
                   <span key={l}>
-                    <Link href={`/driver/${l}`} className="font-semibold text-white/75 underline-offset-2 hover:text-white hover:underline">
+                    <Link href={`/driver/${l}`} className="inline-block py-1.5 font-semibold text-white/75 underline-offset-2 hover:text-white hover:underline sm:py-0">
                       {l}
                     </Link>
                     {i < TRY_CHIPS.length - 1 ? ' · ' : ' '}
@@ -125,9 +125,9 @@ export default function Home({ featured, samples }: HomeProps) {
             <h2 className="stripe-title">On the grid right now</h2>
             <span className="text-sm text-white/40">Real developers · rated live from public data · tap a card to open it</span>
           </div>
-          <ul className="mt-6 flex gap-5 overflow-x-auto pb-4 pt-2">
+          <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-4 pt-2 sm:snap-none">
             {featured.map((d) => (
-              <li key={d.login} className="shrink-0">
+              <li key={d.login} className="shrink-0 snap-start">
                 <CardLink driver={d} real>
                   <TiltCard driver={d} scale={0.72} />
                 </CardLink>
@@ -148,9 +148,9 @@ export default function Home({ featured, samples }: HomeProps) {
             <h2 className="stripe-title">Your garage</h2>
             <span className="text-sm text-white/40">{me ? `You: @${me}` : 'Open a profile and tap “This is me”'}</span>
           </div>
-          <ul className="mt-5 flex gap-3 overflow-x-auto pb-2">
+          <ul className="-mx-4 mt-5 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-2">
             {seen.map((e) => (
-              <li key={e.login} className="group relative shrink-0">
+              <li key={e.login} className="group relative shrink-0 snap-start">
                 <Link
                   href={`/driver/${e.login}`}
                   className="panel flex w-44 items-center gap-3 p-3 transition hover:border-white/30"
@@ -274,7 +274,7 @@ function Feature({ n, title, body, cta, href, note }: { n: string; title: string
       <h3 className="display mt-2 text-3xl">{title}</h3>
       <p className="mt-2 flex-1 text-sm text-white/65">{body}</p>
       {href && cta ? (
-        <Link href={href} className="mt-5 font-display text-lg font-bold uppercase tracking-wider text-f1-red hover:underline">
+        <Link href={href} className="mt-4 inline-flex items-center self-start py-2 font-display text-lg font-bold uppercase tracking-wider text-f1-red hover:underline">
           {cta} →
         </Link>
       ) : (

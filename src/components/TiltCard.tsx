@@ -22,7 +22,11 @@ export default function TiltCard({ driver, scale: wanted = 1, className = '', st
 
   // Never let the card be wider than the screen (32px of page padding).
   useEffect(() => {
-    const fit = () => setScale(Math.min(wanted, (window.innerWidth - 32) / CARD_W))
+    // innerWidth can be inflated by this very card overflowing before it shrinks, so also cap by the device width.
+    const fit = () => {
+      const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || Infinity, window.screen?.width || Infinity)
+      setScale(Math.min(wanted, (vw - 32) / CARD_W))
+    }
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)

@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cleanLogin, isValidLogin } from '@/lib/site'
 
 interface Props {
@@ -16,6 +16,12 @@ export default function UsernameForm({ target, placeholder = 'GitHub username', 
   const [value, setValue] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
+
+  // Only grab focus where there's a physical keyboard: on phones it would pop the keyboard over the page.
+  useEffect(() => {
+    if (autoFocus && window.matchMedia('(pointer: fine)').matches) field.current?.focus()
+  }, [autoFocus])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,9 +46,11 @@ export default function UsernameForm({ target, placeholder = 'GitHub username', 
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder={placeholder}
-            autoFocus={autoFocus}
+            ref={field}
             autoCapitalize="none"
             autoCorrect="off"
+            inputMode="text"
+            enterKeyHint="go"
             spellCheck={false}
             aria-invalid={!!error}
           />

@@ -45,7 +45,7 @@ export function EmbedSnippet({ origin, login }: { origin: string; login: string 
         className="w-full rounded-xl border border-white/10"
       />
       <div className="mt-3 flex items-stretch gap-2">
-        <code className="flex-1 overflow-x-auto whitespace-nowrap rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-xs text-white/70">{md}</code>
+        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-xs text-white/70">{md}</code>
         <CopyButton text={md} label="Copy" className="btn-ghost shrink-0 !px-4 !py-2" />
       </div>
       <p className="mt-2 text-xs text-white/45">

@@ -54,9 +54,9 @@ export default function Layout({ title, description = DEFAULT_DESC, image: image
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-40 border-b border-white/10 bg-f1-carbon/85 backdrop-blur">
           <div className="checker h-1.5 w-full opacity-80" aria-hidden />
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 narrow:px-3">
             <Link href="/" className="group flex items-center gap-3" onClick={() => window.dispatchEvent(new Event(LOGO_EVENT))}>
-              <LogoMark height={38} className="shrink-0 transition group-hover:scale-105" />
+              <LogoMark height={38} className="shrink-0 transition group-hover:scale-105 narrow:h-7 narrow:w-[37px]" />
               <span className="hidden flex-col leading-none sm:flex">
                 <span className="display text-[11px] tracking-[0.5em] text-white/55">GitHub</span>
                 <span className="display -skew-x-6 text-[26px] tracking-wide">
@@ -69,7 +69,7 @@ export default function Layout({ title, description = DEFAULT_DESC, image: image
                 <Link
                   key={l.label}
                   href={l.href}
-                  className={`rounded-md px-3 py-2 font-display text-base font-bold uppercase tracking-widest transition ${
+                  className={`whitespace-nowrap rounded-md px-3 py-2 font-display text-base font-bold uppercase tracking-widest transition narrow:px-1 narrow:text-sm narrow:tracking-wide ${
                     l.active ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'
                   }`}
                 >

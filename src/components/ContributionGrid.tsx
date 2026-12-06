@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { Driver } from '@/lib/types'
 
 /** GitHub's own dark-theme greens, so this reads as "GitHub" at a glance. */
@@ -14,6 +15,12 @@ const TOP = 22
  */
 export default function ContributionGrid({ driver }: { driver: Driver }) {
   const { days, startDate, bestDay } = driver.telemetry
+  const scroller = useRef<HTMLDivElement>(null)
+  // On narrow screens the graph scrolls sideways: open it on the most recent weeks.
+  useEffect(() => {
+    const el = scroller.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [days.length])
   if (!days.length || !startDate) return null
 
   const start = new Date(startDate + 'T00:00:00Z')
@@ -37,7 +44,7 @@ export default function ContributionGrid({ driver }: { driver: Driver }) {
 
   return (
     <div>
-      <div className="overflow-x-auto pb-1">
+      <div ref={scroller} className="overflow-x-auto pb-1">
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${total.toLocaleString()} contributions in the last year`}>
           {months.map((m) => (
             <text key={m.col} x={LEFT + m.col * (CELL + GAP)} y={13} fontSize="11" fill="#8b949e" fontFamily="Barlow, sans-serif">

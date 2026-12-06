@@ -39,6 +39,8 @@
     color: #f2f2f5;
     scroll-behavior: smooth;
     color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip; /* safety net: nothing should ever make the page scroll sideways on a phone */
   }
   /* Slim dark scrollbars (Firefox + Chromium/Safari) so nothing flashes white on the dark theme */
   * {

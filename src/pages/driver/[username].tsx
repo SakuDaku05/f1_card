@@ -70,7 +70,7 @@ export default function DriverPage({ driver, origin, error }: Props) {
     >
       <div className="mx-auto max-w-6xl px-4 pt-10">
         {/* ------------------------------ hero ------------------------------ */}
-        <section className="grid items-center gap-10 lg:grid-cols-[auto_1fr]">
+        <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[auto_1fr]">
           <div className="rise mx-auto flex justify-center">
             <TiltCard driver={driver} scale={1.08} />
           </div>
@@ -150,7 +150,7 @@ export default function DriverPage({ driver, origin, error }: Props) {
         </section>
 
         {/* --------------------------- breakdown etc. --------------------------- */}
-        <div className="mt-14 grid gap-6 lg:grid-cols-5">
+        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-5">
           <section className="panel p-6 lg:col-span-3">
             <h2 className="stripe-title mb-6">Rating breakdown</h2>
             <StatBars driver={driver} />
@@ -207,7 +207,7 @@ export default function DriverPage({ driver, origin, error }: Props) {
         </section>
 
         {/* ------------------------------ network ------------------------------ */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className="panel relative overflow-hidden p-6">
             <div className="pointer-events-none absolute -bottom-2 -right-10 opacity-90">
               <RaceCar color={driver.team.color} accent={driver.tier.color} number={driver.number} width={300} />
