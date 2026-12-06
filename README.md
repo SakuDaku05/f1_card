@@ -1,245 +1,86 @@
-# 🏎️ F1 GitHub Card Generator
+# 🏎️ GitHub Grand Prix
 
-Transform your GitHub statistics into a stunning Formula 1–styled driver card with racing visuals and shareable images.
+Your GitHub season, graded like a Grand Prix. Enter a username and get a collectible F1-style driver card — then race friends head-to-head, see where you qualify among the developers you follow, and drop an auto-updating banner into your profile README.
 
-## Features
+## What's in it
 
-✨ **GitHub Profile Analysis**
-- Analyzes your GitHub profile, repositories, and contributions
-- Calculates 6 F1-style performance ratings
+| | |
+|---|---|
+| **Driver card** (`/driver/[user]`) | Six ratings, a tier from Rookie to Legend, a team (your main language), a "plays like" F1 driver, trophies, a telemetry trace of your year, and the quickest ways to improve. |
+| **Head to head** (`/vs/[a]/[b]`) | Six stat duels, a verdict, and a shareable result with its own preview image. |
+| **The Grid** (`/grid/[user]`) | Everyone you follow, rated by the same rules, on a timing tower with gaps, form arrows and a constructors' championship. Needs `GITHUB_TOKEN`. |
+| **README embed** | `/api/banner/[user].png` (1200×630) and `/api/card/[user].png` (720×1040), cached for an hour. |
+| **Garage** | Recent lookups and "this is me", stored in `localStorage` only. |
+| **Rulebook** (`/how-it-works`) | The exact benchmark tables behind every rating. |
 
-🏁 **F1 Card Generation**
-- Beautiful Canvas-rendered driver cards
-- Team-based color schemes (Ferrari, Mercedes, McLaren, Red Bull, Alpine, Aston Martin)
-- Dynamic racing numbers
+## How scoring works
 
-📥 **Download & Share**
-- Export cards as PNG/JPEG images
-- Share directly to social media
-- Responsive design for all devices
+Ratings are **absolute**, not relative to other users: each stat maps a real metric onto 1–99 through a fixed, log-scaled benchmark table (`ANCHORS` in [`src/lib/scoring.ts`](src/lib/scoring.ts)). A typical working developer lands in the 60s–70s, strong contributors reach the 80s, and the 90s are rare. Private contributions count toward Pace and Consistency if the user has enabled them on their profile. Followers don't count.
 
-## Tech Stack
+| Stat | Source |
+|---|---|
+| Pace | Contributions in the last 12 months |
+| Power | Stars + 2×forks on owned repos |
+| Control | PR merge rate (smoothed) + merged PR count |
+| Strategy | PRs to others' repos, reviews, outside repos, orgs |
+| Consistency | Share of active weeks + longest streak |
+| Versatility | Effective number of languages (Shannon entropy) |
 
-- **Frontend**: Next.js 14 + React 18 + TypeScript
-- **Styling**: TailwindCSS
-- **Rendering**: HTML5 Canvas API
-- **Backend**: Vercel Serverless Functions
-- **API**: GitHub REST API
-- **Hosting**: Vercel (free tier)
+To retune, edit the anchors/weights and run:
 
-## Project Structure
-
-```
-f1-github-cards/
-├── public/
-├── src/
-│   ├── components/
-│   │   └── F1Card.tsx           # Card rendering component
-│   ├── pages/
-│   │   ├── api/
-│   │   │   └── github-stats.ts  # GitHub API endpoint
-│   │   ├── _app.tsx
-│   │   ├── _document.tsx
-│   │   └── index.tsx             # Main page
-│   ├── styles/
-│   │   └── globals.css
-│   ├── types/
-│   │   └── github.ts             # TypeScript definitions
-│   └── utils/
-│       └── statMapping.ts        # Stat calculation logic
-├── .env.example
-├── .gitignore
-├── next.config.js
-├── package.json
-├── postcss.config.js
-├── tailwind.config.js
-└── tsconfig.json
+```bash
+npm run calibrate   # prints the rating of a dozen realistic developer archetypes
 ```
 
-## Data Mapping
+## Running it
 
-Your GitHub metrics are converted to F1 attributes (0–99 scale):
-
-| GitHub Metric | F1 Attribute | Description |
-|---|---|---|
-| Commit frequency | **SPEED** | Lap pace, coding velocity |
-| Stars earned | **POWER** | Horsepower, recognition |
-| Issues closed / PR merged | **CONTROL** | Precision, handling |
-| Followers | **STRATEGY** | Team play, racecraft |
-| Repository languages | **VERSATILITY** | Adaptability across tracks |
-| Account consistency | **CONSISTENCY** | Reliability across seasons |
-
-## Setup Instructions
-
-### Prerequisites
-
-- Node.js 16+ and npm/yarn
-- A GitHub account
-- GitHub personal access token (optional, for higher API rate limits)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/f1-github-cards.git
-   cd f1-github-cards
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Setup environment variables**
-   ```bash
-   cp .env.example .env.local
-   ```
-
-4. **Add your GitHub token (optional)**
-   - Get a token from [GitHub Settings](https://github.com/settings/tokens)
-   - Add it to `.env.local`:
-     ```
-     GITHUB_TOKEN=your_token_here
-     ```
-
-5. **Run locally**
-   ```bash
-   npm run dev
-   ```
-   Visit `http://localhost:3000`
-
-## Deployment
-
-### Deploy to Vercel (Recommended)
-
-1. **Push to GitHub**
-   ```bash
-   git push origin main
-   ```
-
-2. **Connect to Vercel**
-   - Go to [vercel.com](https://vercel.com)
-   - Click "New Project"
-   - Import your GitHub repository
-   - Add environment variables (GITHUB_TOKEN)
-   - Deploy!
-
-3. **Live at**
-   ```
-   https://your-project.vercel.app
-   ```
-
-## Usage
-
-1. Enter a GitHub username in the input field
-2. Click "Generate Card"
-3. View your F1 driver card with stats
-4. Download as PNG or share with friends
-
-## API Endpoint
-
-**GET** `/api/github-stats?username=<username>`
-
-**Response:**
-```json
-{
-  "username": "torvalds",
-  "name": "Linus Torvalds",
-  "avatar": "https://avatars.githubusercontent.com/u/1?v=4",
-  "stats": {
-    "speed": 85,
-    "power": 92,
-    "control": 78,
-    "strategy": 88,
-    "consistency": 95,
-    "versatility": 82
-  },
-  "racingNumber": 45,
-  "team": "Ferrari",
-  "teamColor": "#E8001F",
-  "totalContributions": 150,
-  "followers": 250000
-}
+```bash
+npm install
+cp .env.example .env.local   # add GITHUB_TOKEN
+npm run dev
 ```
 
-## Customization
+No token handy? `GITHUB_MOCK=1 npm run dev` serves plausible fake profiles for any username.
 
-### Add Custom Teams
-Edit `src/utils/statMapping.ts`:
-```typescript
-const F1_TEAMS = [
-  { name: 'Ferrari', color: '#E8001F' },
-  { name: 'Mercedes', color: '#00D4FF' },
-  // Add more teams...
-]
+Deploys as-is to Vercel. The card, banner and vs images run on the Edge runtime via `next/og`; fonts are served from `public/fonts` (Barlow, SIL OFL).
+
+## Deploying publicly (and protecting your token)
+
+The token never reaches the browser: it's read from `GITHUB_TOKEN` in server code only (never `NEXT_PUBLIC_*`), `.env` is git-ignored, and API responses contain ratings, not credentials. The thing to protect isn't the token's secrecy but its **hourly quota** — 5,000 GraphQL points/hour shared by every visitor (one profile ≈ 1 point; a Grid ≈ 3–5). Layers already in the code:
+
+| Layer | What it does |
+|---|---|
+| **CDN caching** | Pages and images send `s-maxage` headers, so repeat views never reach your server or GitHub. |
+| **In-memory cache + stale-if-error** | Profiles are cached for 1h; if GitHub errors or the quota is low, the last copy is served instead of an error. |
+| **Quota guard** (`src/lib/guard.ts`) | Reads GitHub's `x-ratelimit-remaining` header and stops *new* lookups when under 150 points left (1,000 for the Grid), leaving headroom for cached traffic. |
+| **Per-visitor limits** | Uncached lookups: 20 / 10 min per IP for pages, 4 for the Grid, 150 for images (GitHub's image proxy shares IPs). |
+| **ISR for the home page** | The featured real cards are rebuilt once per day (~8 lookups/day regardless of traffic). |
+
+Checklist:
+
+1. Create a **fine-grained PAT with no permissions** (or a classic token with no scopes) — it can only read public data, so a leak costs you almost nothing. Use a dedicated account/token, not your main one, and rotate it if it's ever pasted anywhere.
+2. Put it in your host's environment variables (Vercel → Project → Settings → Environment Variables), never in the repo. Also set `NEXT_PUBLIC_SITE_URL`.
+3. Deploy to Vercel. Edge image routes and CDN caching work out of the box.
+4. When you outgrow one token: back the limiter and cache with **Vercel KV / Upstash Redis** (the in-memory versions are per-instance on serverless), and/or switch to a **GitHub App** installation token (higher limits, and it's the sanctioned way to scale — don't rotate multiple personal tokens to dodge limits, which GitHub's terms discourage). A "Sign in with GitHub" option would let heavy users spend their own quota instead of yours.
+
+`npm run test:guard` (with `NODE_ENV=production`) exercises the limiter and quota logic.
+
+## Architecture
+
+```
+src/lib/
+  github.ts     GraphQL (token) → REST fallback → mock; 1h in-memory cache; getGrid()
+  scoring.ts    raw profile → ratings, tier, badges, telemetry, tips (pure, no I/O)
+  teams.ts      language → constructor mapping
+  personas.ts   tiers and "plays like" matching
+  compare.ts    head-to-head, standings, constructors
+  og.tsx        Satori layouts for banner / vs images
+src/components/DriverCardArt.tsx   one card design, used by the page AND the PNG routes
+src/pages/                         index, driver, vs, grid, how-it-works, api/*
 ```
 
-### Adjust Stat Calculations
-Modify calculation functions in `src/utils/statMapping.ts`:
-- `calculateCommitFrequency()` - SPEED formula
-- `calculateStars()` - POWER formula
-- `calculateControl()` - CONTROL formula
-- `calculateVersatility()` - VERSATILITY formula
-
-### Customize Card Design
-Edit the canvas rendering in `src/components/F1Card.tsx`:
-- Change colors, fonts, spacing
-- Add sponsor logos or badges
-- Adjust stat bar styling
-
-## Roadmap
-
-- ✅ Phase 1: MVP – Single card generator
-- 🚀 Phase 2: Team branding & advanced visuals
-- 📊 Phase 3: Season tracking & history
-- 🎮 Phase 4: Gamification & achievements
-- 👥 Phase 5: Leaderboards (optional)
-
-## Known Limitations
-
-- **API Rate Limits**: GitHub allows 60 requests/hour without auth, 5000/hour with token
-- **Canvas Rendering**: Canvas output may vary slightly across browsers
-- **Performance**: Large repositories (1000+) may take longer to process
-
-## Troubleshooting
-
-### "User not found" error
-- Check the GitHub username spelling
-- Ensure the account is public
-
-### Low stat ratings
-- Stats are normalized against typical GitHub usage
-- Active contributors will have higher ratings
-
-### Image download not working
-- Check browser compatibility (all modern browsers supported)
-- Try a different browser
-- Clear cache if needed
-
-## Contributing
-
-Contributions welcome! Please:
-1. Fork the repo
-2. Create a feature branch
-3. Commit changes
-4. Push and create a PR
-
-## License
-
-MIT License - see LICENSE file for details
-
-## Support
-
-- 📧 Email: support@example.com
-- 🐛 Issues: [GitHub Issues](https://github.com/yourusername/f1-github-cards/issues)
-- 💬 Discussions: [GitHub Discussions](https://github.com/yourusername/f1-github-cards/discussions)
-
-## Acknowledgments
-
-- Formula 1 for inspiring the design
-- GitHub API for the data
-- Next.js community for the amazing framework
+> `API.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `QUICKSTART.md`, `CONTRIBUTING.md` and `specdoc.txt` describe the original MVP and are out of date.
 
 ---
 
-**Made with ❤️ for developers who love racing and code**
+Unofficial fan project. Not affiliated with Formula 1, the FIA, or any team.

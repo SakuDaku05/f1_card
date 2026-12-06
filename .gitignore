@@ -32,3 +32,13 @@ yarn-error.log*
 
 # OS
 Thumbs.db
+
+# Python venv (not part of this app)
+f1env
+
+# Local env
+.env
+.env.local
+
+# vercel
+.vercel

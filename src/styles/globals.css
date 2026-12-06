@@ -2,176 +2,271 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/Barlow-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/Barlow-SemiBold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-display: swap;
 }
 
-html,
-body {
-  width: 100%;
-  height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-#__next {
-  width: 100%;
-  min-height: 100vh;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #fbbf24, #f97316);
-  border-radius: 10px;
-  border: 2px solid rgba(255, 255, 255, 0.1);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #fcd34d, #fb923c);
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+@layer base {
+  html {
+    background: #08080c;
+    color: #f2f2f5;
+    scroll-behavior: smooth;
+    color-scheme: dark;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  /* Slim dark scrollbars (Firefox + Chromium/Safari) so nothing flashes white on the dark theme */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a3a44 transparent;
   }
-}
-
-@keyframes slideInUp {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  *::-webkit-scrollbar-track {
+    background: transparent;
   }
-}
-
-@keyframes glowPulse {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.4), 0 0 40px rgba(251, 191, 36, 0.2);
+  *::-webkit-scrollbar-thumb {
+    background: #3a3a44;
+    border-radius: 999px;
   }
-  50% {
-    box-shadow: 0 0 30px rgba(251, 191, 36, 0.6), 0 0 60px rgba(251, 191, 36, 0.3);
+  *::-webkit-scrollbar-thumb:hover {
+    background: #E10600;
   }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -1000px 0;
+  *::-webkit-scrollbar-corner {
+    background: transparent;
   }
-  100% {
-    background-position: 1000px 0;
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.8s ease-out forwards;
-}
-
-.animate-slideInUp {
-  animation: slideInUp 0.8s ease-out forwards;
-}
-
-.animate-glowPulse {
-  animation: glowPulse 2s ease-in-out infinite;
-}
-
-.animate-pulse {
-  animation: glowPulse 2s ease-in-out infinite;
-}
-
-/* Blur effects */
-.backdrop-blur-2xl {
-  backdrop-filter: blur(32px);
-}
-
-.backdrop-blur-3xl {
-  backdrop-filter: blur(64px);
-}
-
-/* Text glow effect */
-.text-glow {
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.8), 0 0 20px rgba(251, 191, 36, 0.6);
-}
-
-/* Button hover effects */
-button {
-  transition: all 0.3s ease;
-}
-
-button:active {
-  transform: scale(0.95);
-}
-
-/* Input focus effects */
-input:focus {
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5), inset 0 0 20px rgba(251, 191, 36, 0.1);
-}
-
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Loading animation */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-
-/* Gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #fbbf24, #f97316, #ef4444);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Glass morphism effect */
-.glass {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-/* Responsive grid */
-@media (max-width: 768px) {
   body {
-    font-size: 14px;
+    @apply font-sans antialiased;
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(225, 6, 0, 0.14), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(54, 113, 198, 0.1), transparent 60%),
+      #08080c;
   }
+  ::selection {
+    background: #e10600;
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #e10600;
+    outline-offset: 2px;
+  }
+}
 
-  h1 {
-    font-size: 2.5rem;
+@layer components {
+  .display {
+    @apply font-display font-extrabold uppercase tracking-wide;
   }
+  .eyebrow {
+    @apply font-display text-sm font-bold uppercase tracking-[0.3em] text-f1-red;
+  }
+  .panel {
+    @apply rounded-2xl border border-white/10 bg-white/[0.035] backdrop-blur-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-display text-base font-bold uppercase tracking-wider transition;
+  }
+  .btn-primary {
+    @apply btn bg-f1-red text-white hover:bg-red-500 active:scale-[0.98];
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    padding-right: 2rem;
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 bg-white/5 text-white hover:border-white/40 hover:bg-white/10;
+  }
+  .input {
+    @apply w-full rounded-lg border border-white/15 bg-black/50 px-4 py-3 font-sans text-base text-white placeholder-white/35 transition focus:border-f1-red focus:outline-none;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-display text-sm font-bold uppercase tracking-widest;
+  }
+  .stripe-title {
+    @apply display text-3xl sm:text-4xl;
+    border-left: 6px solid #e10600;
+    padding-left: 0.75rem;
+    line-height: 1;
+  }
+}
 
-  h2 {
-    font-size: 1.75rem;
+.carbon {
+  background-color: #0b0b10;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}
+
+.checker {
+  background-image: repeating-conic-gradient(#fff 0% 25%, #111 0% 50%);
+  background-size: 16px 16px;
+}
+
+/* Tilt card */
+.tilt {
+  perspective: 1100px;
+}
+.tilt-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  transition: opacity 0.25s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.5s ease-out both;
+}
+
+@keyframes growx {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.growx {
+  transform-origin: left;
+  animation: growx 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lights {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- F1 motifs ---------- */
+
+/* Red/white kerb stripes, used as section dividers. */
+.kerb {
+  height: 10px;
+  background: repeating-linear-gradient(115deg, #e10600 0 18px, #f4f4f6 18px 36px);
+  opacity: 0.9;
+  clip-path: polygon(0 0, 100% 0, 99.6% 100%, 0.4% 100%);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 48s linear infinite;
+}
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.wave {
+  transform-origin: bottom;
+  animation: wave 0.9s ease-in-out infinite;
+}
+
+/* Speed streaks behind the hero. */
+@keyframes streak {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
+}
+.streak {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: streak 3.4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes car-in {
+  from { transform: translateX(-70vw); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.car-in {
+  animation: car-in 1.6s cubic-bezier(0.15, 0.8, 0.2, 1) 0.2s both;
+}
+
+/* Broadcast-style chamfered corner for hero chips. */
+.chamfer {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
+/* ---------- easter eggs ---------- */
+@keyframes car-cross {
+  from { transform: translateX(-60vw); }
+  to { transform: translateX(120vw); }
+}
+.car-cross {
+  left: 0;
+  animation: car-cross 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.4s both;
+}
+
+@keyframes spin-tyre {
+  from { transform: rotate(0deg) scale(0.9); }
+  to { transform: rotate(720deg) scale(1.05); }
+}
+.spin-tyre {
+  display: inline-block;
+  animation: spin-tyre 0.7s ease-in-out infinite alternate;
+}
+
+/* DRS mode: every card glows purple for a few seconds. */
+.drs .tilt-inner {
+  filter: drop-shadow(0 0 30px #b26bff) drop-shadow(0 0 60px rgba(45, 211, 111, 0.45)) !important;
+}
+.drs .panel {
+  border-color: rgba(178, 107, 255, 0.55);
+  transition: border-color 0.4s;
 }

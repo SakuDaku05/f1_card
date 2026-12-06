@@ -1,213 +1,284 @@
-'use client'
+import type { GetStaticProps } from 'next'
+import Link from 'next/link'
+import Layout from '@/components/Layout'
+import TiltCard from '@/components/TiltCard'
+import UsernameForm from '@/components/UsernameForm'
+import Circuit from '@/components/f1/Circuit'
+import RaceCar from '@/components/f1/RaceCar'
+import StartLights from '@/components/f1/StartLights'
+import Ticker from '@/components/f1/Ticker'
+import { useGarage } from '@/lib/garage'
+import { TIERS } from '@/lib/personas'
+import { getFeatured } from '@/lib/featured'
+import { sampleDrivers } from '@/lib/samples'
+import { STAT_META } from '@/lib/scoring'
+import { TEAMS } from '@/lib/teams'
+import { STAT_KEYS, type Driver } from '@/lib/types'
 
-import { useState } from 'react'
-import axios from 'axios'
-import { DriverCard as DriverCardType } from '@/types/github'
-import F1Card from '@/components/F1Card'
-import html2canvas from 'html2canvas'
+interface HomeProps {
+  /** Real developers, rated live. Empty when the server has no token. */
+  featured: Driver[]
+  /** Illustrative fallback cards. */
+  samples: Driver[]
+}
 
-export default function Home() {
-  const [username, setUsername] = useState('')
-  const [cardData, setCardData] = useState<DriverCardType | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [cardRef, setCardRef] = useState<HTMLElement | null>(null)
+export const getStaticProps: GetStaticProps<HomeProps> = async () => {
+  // Re-generated at most once a day, so the featured row costs a handful of GitHub lookups per day
+  // no matter how much traffic the home page gets.
+  const featured = await getFeatured().catch(() => [])
+  return { props: { featured, samples: sampleDrivers() }, revalidate: 86400 }
+}
 
-  const handleFetchCard = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!username.trim()) {
-      setError('Please enter a GitHub username')
-      return
-    }
+const TRY_CHIPS = ['torvalds', 'sindresorhus', 'gaearon']
 
-    setLoading(true)
-    setError('')
-    try {
-      const response = await axios.get('/api/github-stats', {
-        params: { username: username.trim() },
-      })
-      setCardData(response.data)
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.error || 'Failed to fetch GitHub data')
-      } else {
-        setError('An unexpected error occurred')
-      }
-      setCardData(null)
-    } finally {
-      setLoading(false)
-    }
-  }
+function CardLink({ driver, real, children }: { driver: Driver; real: boolean; children: React.ReactNode }) {
+  return real ? (
+    <Link href={`/driver/${driver.login}`} aria-label={`Open ${driver.name}'s card`} className="block">
+      {children}
+    </Link>
+  ) : (
+    <>{children}</>
+  )
+}
 
-  const handleDownloadCard = async () => {
-    if (!cardRef) return
-
-    try {
-      const canvas = await html2canvas(cardRef, {
-        backgroundColor: '#15151E',
-        scale: 2,
-      })
-      const link = document.createElement('a')
-      link.href = canvas.toDataURL('image/png')
-      link.download = `f1-card-${username}.png`
-      link.click()
-    } catch (err) {
-      console.error('Error downloading card:', err)
-      setError('Failed to download card')
-    }
-  }
-
-  const handleShareCard = async () => {
-    if (!cardRef) return
-
-    try {
-      const canvas = await html2canvas(cardRef, {
-        backgroundColor: '#15151E',
-        scale: 2,
-      })
-      const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!)))
-      const file = new File([blob], `f1-card-${username}.png`, { type: 'image/png' })
-
-      if (navigator.share) {
-        await navigator.share({
-          title: `${cardData?.name} - F1 GitHub Card`,
-          text: `Check out my F1 GitHub Card! ${cardData?.followers} followers, ${cardData?.stats.speed}/99 Speed Rating`,
-          files: [file],
-        })
-      } else {
-        setError('Sharing is not supported on this browser')
-      }
-    } catch (err) {
-      console.error('Error sharing card:', err)
-    }
-  }
+export default function Home({ featured, samples }: HomeProps) {
+  const { seen, me, forget } = useGarage()
+  const real = featured.length >= 3
+  // Hero fan: the best card in the centre, the next two flanking it.
+  const pool = real ? featured : samples
+  const top = [...pool].sort((a, b) => b.overall - a.overall)
+  const [champion, podium, rookie] = [top[0], top[1], top[2]]
 
   return (
-    <div className="relative min-h-screen bg-white text-black font-sans overflow-hidden flex flex-col">
-      {/* Navbar */}
-      <nav className="absolute top-0 w-full z-50 flex items-center justify-between px-8 py-6">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-lg">
-            RB
-          </div>
-          <span className="font-bold text-sm tracking-wider">DEV TEAM</span>
-        </div>
-        
-        <div className="hidden lg:flex items-center gap-12 font-medium text-sm">
-          <a href="#" className="hover:text-blue-600">Home</a>
-          <a href="#" className="hover:text-blue-600">Store</a>
-          {/* F1 Logo Center */}
-          <div className="px-8 text-red-600 font-black text-4xl italic tracking-tighter mx-4">
-            F1
-          </div>
-          <a href="#" className="hover:text-blue-600">Drivers</a>
-          <a href="#" className="hover:text-blue-600">About</a>
-        </div>
-        
-        <div className="flex items-center gap-6">
-          <span className="text-sm font-bold">EN <span className="text-blue-600 font-normal">LE</span></span>
-          <button className="w-8 h-8 flex flex-col justify-center gap-1.5 items-end">
-            <span className="w-6 h-0.5 bg-black block"></span>
-            <span className="w-4 h-0.5 bg-black block"></span>
-          </button>
-        </div>
-      </nav>
-
-      {/* Main Content Split */}
-      <div className="flex flex-col lg:flex-row flex-1 pt-24 lg:pt-0 relative">
-        {/* Left Side */}
-        <div className="flex-1 flex flex-col justify-center px-8 lg:px-20 relative z-20 pb-32 lg:pb-0">
-          <div className="max-w-xl lg:mt-20">
-            <h1 className="text-6xl lg:text-[7rem] leading-[0.85] font-black text-blue-700 uppercase tracking-tight mb-8">
-              GITHUB <br/> DRIVER <br/> CARD
+    <Layout>
+      <Ticker />
+      {/* ------------------------------ hero ------------------------------ */}
+      <section className="relative overflow-hidden">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pt-14">
+          <div className="rise">
+            <div className="mb-7">
+              <StartLights />
+            </div>
+            <p className="eyebrow">Season {new Date().getFullYear()} · Round 1</p>
+            <h1 className="display mt-3 text-6xl leading-[0.9] sm:text-8xl">
+              Your GitHub,
+              <br />
+              graded like a
+              <br />
+              <span className="text-f1-red">Grand Prix.</span>
             </h1>
-            
-            <form onSubmit={handleFetchCard} className="mb-12 relative z-30">
-              <div className="flex flex-col gap-4">
-                <input
-                  type="text"
-                  placeholder="Enter GitHub username..."
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-6 py-4 bg-gray-100 text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-600 rounded-lg font-medium border-none"
-                />
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-fit px-12 py-4 bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white font-bold rounded-full transition-colors shadow-[0_10px_20px_rgba(29,78,216,0.3)] text-lg tracking-wide uppercase"
+            <p className="mt-6 max-w-xl text-lg text-white/70">
+              Get a collectible driver card built from your real activity — including private work. Race a friend head-to-head, see where you qualify among the developers you follow, and put your card on your profile.
+            </p>
+            <div className="mt-8 max-w-xl">
+              <UsernameForm target={(l) => `/driver/${l}`} cta="Get my card" size="lg" autoFocus />
+              <p className="mt-3 text-sm text-white/45">
+                Try{' '}
+                {TRY_CHIPS.map((l, i) => (
+                  <span key={l}>
+                    <Link href={`/driver/${l}`} className="font-semibold text-white/75 underline-offset-2 hover:text-white hover:underline">
+                      {l}
+                    </Link>
+                    {i < TRY_CHIPS.length - 1 ? ' · ' : ' '}
+                  </span>
+                ))}
+                · or your own. No login needed, public data only.
+              </p>
+            </div>
+          </div>
+
+          <div className="relative mx-auto hidden h-[560px] w-full max-w-[560px] sm:block" aria-label={real ? 'Featured drivers' : 'Example cards'}>
+            <div className="absolute left-0 top-16 -rotate-6 opacity-90">
+              <CardLink driver={rookie} real={real}><TiltCard driver={rookie} scale={0.78} /></CardLink>
+            </div>
+            <div className="absolute right-0 top-20 rotate-6 opacity-90">
+              <CardLink driver={podium} real={real}><TiltCard driver={podium} scale={0.78} /></CardLink>
+            </div>
+            <div className="absolute left-1/2 top-0 -translate-x-1/2">
+              <CardLink driver={champion} real={real}><TiltCard driver={champion} scale={0.95} /></CardLink>
+            </div>
+            <p className="absolute -bottom-2 left-0 right-0 text-center text-xs uppercase tracking-[0.25em] text-white/35">
+              {real ? `Real cards · @${champion.login}, @${podium.login}, @${rookie.login}` : 'Example cards · not real accounts'}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------ the straight ------------------------------ */}
+      <div className="relative mb-14 overflow-hidden" aria-hidden>
+        <div className="relative mx-auto h-[120px] max-w-6xl px-4 sm:h-[150px]">
+          {[18, 44, 70, 92].map((top, i) => (
+            <i key={top} className="streak" style={{ top: `${top}%`, animationDelay: `${i * 0.7}s`, animationDuration: `${2.6 + i * 0.5}s`, opacity: 0.5 }} />
+          ))}
+          <div className="car-in absolute bottom-3 left-1/2 -translate-x-1/2 drop-shadow-[0_18px_24px_rgba(225,6,0,0.35)]">
+            <RaceCar color="#E10600" accent="#ffffff" number={1} width={460} className="max-w-[88vw]" />
+          </div>
+        </div>
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+        <div className="kerb" />
+      </div>
+
+      {/* ------------------------------ featured (real) ------------------------------ */}
+      {real && (
+        <section className="mx-auto max-w-6xl px-4 pb-16">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="stripe-title">On the grid right now</h2>
+            <span className="text-sm text-white/40">Real developers · rated live from public data · tap a card to open it</span>
+          </div>
+          <ul className="mt-6 flex gap-5 overflow-x-auto pb-4 pt-2">
+            {featured.map((d) => (
+              <li key={d.login} className="shrink-0">
+                <CardLink driver={d} real>
+                  <TiltCard driver={d} scale={0.72} />
+                </CardLink>
+                <p className="mt-2 text-center text-sm text-white/55">
+                  @{d.login} · <span style={{ color: d.tier.color }}>{d.tier.short}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-white/35">Featured developers are well-known open-source maintainers. Want your card here, or off the list? Open an issue.</p>
+        </section>
+      )}
+
+      {/* ------------------------------ garage ------------------------------ */}
+      {seen.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-14">
+          <div className="flex items-baseline justify-between">
+            <h2 className="stripe-title">Your garage</h2>
+            <span className="text-sm text-white/40">{me ? `You: @${me}` : 'Open a profile and tap “This is me”'}</span>
+          </div>
+          <ul className="mt-5 flex gap-3 overflow-x-auto pb-2">
+            {seen.map((e) => (
+              <li key={e.login} className="group relative shrink-0">
+                <Link
+                  href={`/driver/${e.login}`}
+                  className="panel flex w-44 items-center gap-3 p-3 transition hover:border-white/30"
+                  style={{ borderLeft: `4px solid ${e.teamColor}` }}
                 >
-                  {loading ? 'Generating...' : 'Generate Driver Card'}
+                  <span className="display text-3xl tabular-nums">{e.overall}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{e.name}</span>
+                    <span className="block truncate text-xs uppercase tracking-wider text-white/45">{e.tier}</span>
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => forget(e.login)}
+                  className="absolute -right-1 -top-1 hidden h-5 w-5 rounded-full bg-black text-xs text-white/60 group-hover:block hover:text-white"
+                  aria-label={`Remove ${e.name} from garage`}
+                >
+                  ×
                 </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ------------------------------ network features ------------------------------ */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <h2 className="stripe-title mb-8">It’s better with a grid</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Feature
+            n="01"
+            title="Head to head"
+            body="Challenge anyone. Six stat duels decide the winner, and every result is a link with its own preview image you can drop in a chat."
+            cta="Start a duel"
+            href="/vs"
+          />
+          <Feature
+            n="02"
+            title="The Grid"
+            body="We rate everyone you follow with identical rules and line you up on a timing tower: gaps, intervals, form arrows and a constructors’ championship."
+            cta="See where you qualify"
+            href="/grid"
+          />
+          <Feature
+            n="03"
+            title="Wear it on your profile"
+            body="Every card has an auto-refreshing banner for your profile README. Your card updates as you ship — and links your visitors to theirs."
+            note="Generate your card, then copy the snippet from your profile page."
+          />
+        </div>
+      </section>
+
+      {/* ------------------------------ how it rates ------------------------------ */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="stripe-title">Six stats. Real data.</h2>
+          <Link href="/how-it-works" className="text-sm text-white/55 underline hover:text-white">Read the full rulebook →</Link>
+        </div>
+        <p className="mt-4 max-w-2xl text-white/65">
+          Ratings are curved on a log scale against fixed benchmarks — not against how famous you are. Your first 10 stars move the needle more than stars 1,000 to 1,010, and private work at your day job counts toward Pace and Consistency.
+        </p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {STAT_KEYS.map((k) => (
+            <div key={k} className="panel p-5">
+              <p className="display text-3xl">
+                <span className="mr-2 text-f1-red">{STAT_META[k].short}</span>
+                {STAT_META[k].label}
+              </p>
+              <p className="mt-2 text-sm text-white/60">{STAT_META[k].description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------ tiers ------------------------------ */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <h2 className="stripe-title mb-3">From Rookie to Legend</h2>
+        <p className="mb-8 max-w-2xl text-white/65">Your overall rating sets your tier, and your tier sets the finish on your card. Everyone starts as a rookie; the top tier is genuinely rare.</p>
+        <ol className="grid gap-2 sm:grid-cols-2">
+          {[...TIERS].reverse().map((t) => (
+            <li key={t.id} className="panel flex items-center gap-4 p-4" style={{ borderLeft: `5px solid ${t.color}` }}>
+              <span className="display w-16 text-3xl tabular-nums" style={{ color: t.color }}>{t.min === 0 ? '<52' : `${t.min}+`}</span>
+              <span>
+                <span className="display block text-xl">{t.name}</span>
+                <span className="block text-sm text-white/55">{t.blurb}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ------------------------------ teams ------------------------------ */}
+      <div className="kerb mb-14" aria-hidden />
+      <section className="relative mx-auto max-w-6xl px-4">
+        <Circuit variant={1} className="pointer-events-none absolute -top-4 right-0 hidden w-[300px] opacity-80 lg:block" />
+        <h2 className="stripe-title mb-3">Which team do you drive for?</h2>
+        <p className="mb-8 max-w-2xl text-white/65">
+          Your constructor is decided by the language you actually ship. Find your tribe — then find out who’s beating you in it.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TEAMS.map((t) => (
+            <div key={t.id} className="panel relative overflow-hidden p-5" style={{ borderTop: `4px solid ${t.color}` }}>
+              <div className="pointer-events-none absolute -bottom-1 -right-6 opacity-90">
+                <RaceCar color={t.color} accent="#ffffff" width={170} />
               </div>
-              {error && (
-                <div className="mt-4 text-red-600 font-bold">
-                  {error}
-                </div>
-              )}
-            </form>
-          </div>
-
-          {/* F1 Car Image floating bottom left */}
-          <div className="absolute bottom-10 left-[-5%] w-[120%] lg:w-[800px] z-10 pointer-events-none">
-            <img src="/f1_car.png" alt="F1 Car" className="w-full object-contain" />
-          </div>
-        </div>
-
-        {/* Right Side */}
-        <div className="flex-1 relative min-h-[50vh] lg:min-h-screen bg-gray-50 flex items-center justify-center overflow-hidden">
-          {/* Big Driver Helmet */}
-          <div className="absolute inset-0 flex items-center justify-center z-10">
-            <img src="/f1_driver_helmet.png" alt="F1 Driver Helmet" className="w-[120%] h-[120%] object-cover object-center lg:object-contain scale-110 lg:scale-150 transform translate-x-10" />
-          </div>
-
-          {/* LEGEND vertical text */}
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 -rotate-90 z-20">
-            <span className="text-[8rem] lg:text-[12rem] font-black text-blue-700 opacity-90 tracking-tighter">
-              DEV
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Blue Bottom Bar overlay across both */}
-      <div className="absolute bottom-0 left-0 w-full h-24 lg:h-32 bg-blue-700 z-0 lg:flex items-center hidden">
-        <div className="w-1/2 flex items-center px-12 gap-4">
-          <div className="w-12 h-2 bg-white"></div>
-          <div className="w-24 h-2 bg-white"></div>
-        </div>
-      </div>
-
-      {/* Card Display Modal Overlay */}
-      {cardData && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative max-w-5xl w-full bg-zinc-900 rounded-3xl p-8 border border-white/10 shadow-2xl my-8">
-            <button 
-              onClick={() => setCardData(null)}
-              className="absolute top-6 right-6 text-white/50 hover:text-white text-2xl font-bold"
-            >
-              ✕
-            </button>
-            
-            <div className="mb-8 flex justify-center">
-              <F1Card data={cardData} onCardReady={setCardRef} />
+              <p className="display text-2xl" style={{ color: t.color }}>{t.name}</p>
+              <p className="text-sm text-white/55">{t.tagline}</p>
+              <p className="mt-3 max-w-[60%] pb-12 text-sm text-white/80">{t.languages.slice(0, 5).join(' · ')}</p>
             </div>
-
-            <div className="flex flex-col md:flex-row gap-4 justify-center">
-              <button
-                onClick={handleDownloadCard}
-                className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 uppercase tracking-wide"
-              >
-                📥 Download Card
-              </button>
-              <button
-                onClick={handleShareCard}
-                className="px-8 py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 uppercase tracking-wide"
-              >
-                🔗 Share Result
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
+      </section>
+    </Layout>
+  )
+}
+
+function Feature({ n, title, body, cta, href, note }: { n: string; title: string; body: string; cta?: string; href?: string; note?: string }) {
+  return (
+    <div className="panel flex flex-col p-6">
+      <span className="display text-5xl text-white/15">{n}</span>
+      <h3 className="display mt-2 text-3xl">{title}</h3>
+      <p className="mt-2 flex-1 text-sm text-white/65">{body}</p>
+      {href && cta ? (
+        <Link href={href} className="mt-5 font-display text-lg font-bold uppercase tracking-wider text-f1-red hover:underline">
+          {cta} →
+        </Link>
+      ) : (
+        <p className="mt-5 text-sm text-white/45">{note}</p>
       )}
     </div>
   )
